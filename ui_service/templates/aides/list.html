@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-gift"></i> Aides</h2>
+    <div>
+        <a href="{% url 'aide_create' %}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Nouvelle aide
+        </a>
+        <a href="{% url 'dons' %}" class="btn btn-info">
+            <i class="fas fa-hand-holding-usd"></i> Voir les dons
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12 mb-3">
+        <!-- Filter tabs -->
+        <ul class="nav nav-tabs" id="aideTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" data-status="all" onclick="filterAides('all')">Toutes</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-status="EN_ATTENTE" onclick="filterAides('EN_ATTENTE')">En attente</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-status="APPROUVEE" onclick="filterAides('APPROUVEE')">Approuvées</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-status="DISTRIBUEE" onclick="filterAides('DISTRIBUEE')">Distribuées</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-status="ANNULEE" onclick="filterAides('ANNULEE')">Annulées</button>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<div class="row" id="aidesList">
+    {% if aides %}
+        {% for aide in aides %}
+            <div class="col-md-6 col-lg-4 mb-4 aide-card" data-statut="{{ aide.statut }}">
+                <div class="card h-100">
+                    <div class="card-header {% if aide.priorite == 'URGENT' %}bg-danger{% elif aide.priorite == 'ELEVEE' %}bg-warning{% else %}bg-secondary{% endif %} text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-box"></i> {{ aide.titre }}
+                            {% if aide.priorite == 'URGENT' %}
+                                <span class="badge bg-light text-danger float-end">URGENT</span>
+                            {% endif %}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <span class="badge {% if aide.statut == 'APPROUVEE' %}bg-success{% elif aide.statut == 'EN_ATTENTE' %}bg-warning{% elif aide.statut == 'DISTRIBUEE' %}bg-info{% else %}bg-secondary{% endif %}">
+                                <i class="fas fa-circle"></i> {{ aide.statut }}
+                            </span>
+                            <span class="badge bg-primary">
+                                <i class="fas fa-tag"></i> {{ aide.type_aide }}
+                            </span>
+                        </div>
+                        <hr>
+                        <p class="mb-1">
+                            <i class="fas fa-align-left"></i> <strong>Description:</strong><br>
+                            {{ aide.description|truncatewords:15|default:"-" }}
+                        </p>
+                        {% if aide.quantite %}
+                            <p class="mb-1">
+                                <i class="fas fa-cubes"></i> <strong>Quantité:</strong> {{ aide.quantite }} {{ aide.unite }}
+                            </p>
+                        {% endif %}
+                        {% if aide.montant %}
+                            <p class="mb-1">
+                                <i class="fas fa-money-bill-wave"></i> <strong>Montant:</strong> {{ aide.montant }} DA
+                            </p>
+                        {% endif %}
+                        <p class="mb-1">
+                            <i class="fas fa-calendar"></i> <strong>Date demande:</strong> {{ aide.date_demande|date:"d/m/Y" }}
+                        </p>
+                        {% if aide.beneficiaire_nom %}
+                            <p class="mb-1">
+                                <i class="fas fa-user"></i> <strong>Bénéficiaire:</strong> {{ aide.beneficiaire_nom }}
+                            </p>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pb-3">
+    {% if user_role == 'BIBLIOTHECAIRE' or user_role == 'ADMIN' %}
+        <button class="btn btn-sm btn-success rounded-pill px-3" onclick="approuverAide({{ aide.id }})">
+            <i class="fas fa-check"></i> Approuver
+        </button>
+        <button class="btn btn-sm btn-primary rounded-pill px-3" onclick="distribuerAide({{ aide.id }})">
+            <i class="fas fa-truck"></i> Distribuer
+        </button>
+        <button class="btn btn-sm btn-outline-danger rounded-pill px-3" onclick="annulerAide({{ aide.id }})">
+            <i class="fas fa-times"></i>
+        </button>
+    {% else %}
+        <span class="text-muted">Action réservée aux bibliothécaires</span>
+    {% endif %}
+</div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle"></i> Aucune aide pour le moment.
+                <a href="{% url 'aide_create' %}" class="alert-link">Créez la première aide !</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function filterAides(statut) {
+    const cards = document.querySelectorAll('.aide-card');
+    cards.forEach(card => {
+        if (statut === 'all' || card.dataset.statut === statut) {
+            card.style.display = '';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+    
+    document.querySelectorAll('.nav-link').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.getAttribute('data-status') === statut || (statut === 'all' && !btn.getAttribute('data-status'))) {
+            btn.classList.add('active');
+        }
+    });
+}
+
+function approuverAide(id) {
+    if(confirm('Approuver cette aide ?')) {
+        fetch(`/api/aides/${id}/approuver/`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.status === 'approuvée') {
+                alert('Aide approuvee avec succes!');
+                location.reload();
+            } else {
+                alert('Erreur: ' + JSON.stringify(data));
+            }
+        })
+        .catch(error => {
+            alert('Erreur: ' + error);
+        });
+    }
+}
+
+function distribuerAide(id) {
+    const date = prompt('Date de distribution (YYYY-MM-DD):', new Date().toISOString().split('T')[0]);
+    if(date) {
+        fetch(`/api/aides/${id}/distribuer/`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({date_distribution: date})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.status === 'distribuée') {
+                alert('Aide distribuee avec succes!');
+                location.reload();
+            } else {
+                alert('Erreur: ' + JSON.stringify(data));
+            }
+        })
+        .catch(error => {
+            alert('Erreur: ' + error);
+        });
+    }
+}
+
+function annulerAide(id) {
+    if(confirm('Annuler cette aide ?')) {
+        fetch(`/api/aides/${id}/annuler/`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.status === 'annulée') {
+                alert('Aide annulee avec succes!');
+                location.reload();
+            } else {
+                alert('Erreur: ' + JSON.stringify(data));
+            }
+        })
+        .catch(error => {
+            alert('Erreur: ' + error);
+        });
+    }
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

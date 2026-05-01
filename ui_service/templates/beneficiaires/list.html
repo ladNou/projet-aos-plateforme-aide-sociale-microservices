@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-user-friends"></i> Bénéficiaires</h2>
+    <a href="{% url 'beneficiaire_create' %}" class="btn btn-success">
+        <i class="fas fa-plus"></i> Nouveau bénéficiaire
+    </a>
+</div>
+
+<div class="row">
+    {% if beneficiaires %}
+        {% for beneficiaire in beneficiaires %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-user"></i> {{ beneficiaire.prenom }} {{ beneficiaire.nom }}
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <span class="badge bg-{% if beneficiaire.statut == 'ACTIF' %}success{% elif beneficiaire.statut == 'EN_ATTENTE' %}warning{% else %}secondary{% endif %}">
+                                <i class="fas fa-circle"></i> {{ beneficiaire.statut }}
+                            </span>
+                            <span class="badge bg-secondary">
+                                <i class="fas fa-calendar"></i> N°: {{ beneficiaire.numero_inscription|default:"En cours" }}
+                            </span>
+                        </div>
+                        <hr>
+                        <p class="mb-1">
+                            <i class="fas fa-venus-mars"></i> <strong>Sexe:</strong> 
+                            {% if beneficiaire.sexe == 'M' %}Masculin{% else %}Féminin{% endif %}
+                        </p>
+                        <p class="mb-1">
+                            <i class="fas fa-calendar-alt"></i> <strong>Date naiss.:</strong> {{ beneficiaire.date_naissance }}
+                        </p>
+                        <p class="mb-1">
+                            <i class="fas fa-map-marker-alt"></i> <strong>Ville:</strong> {{ beneficiaire.ville|default:"-" }}
+                        </p>
+                        <p class="mb-1">
+                            <i class="fas fa-briefcase"></i> <strong>Situation:</strong> 
+                            {% if beneficiaire.situation == 'CHOMEUR' %}Chômeur
+                            {% elif beneficiaire.situation == 'SALARIE' %}Salarié
+                            {% elif beneficiaire.situation == 'RETRAITE' %}Retraité
+                            {% elif beneficiaire.situation == 'SANS_EMPLOI' %}Sans emploi
+                            {% elif beneficiaire.situation == 'ETUDIANT' %}Étudiant
+                            {% else %}Handicapé{% endif %}
+                        </p>
+                        <p class="mb-1">
+                            <i class="fas fa-children"></i> <strong>Enfants:</strong> {{ beneficiaire.nombre_enfants }} 
+                            | <strong>À charge:</strong> {{ beneficiaire.nombre_personnes_charge }}
+                        </p>
+                        <hr>
+                        <p class="mb-1 text-success">
+                            <i class="fas fa-hand-holding-usd"></i> <strong>Aides reçues:</strong> {{ beneficiaire.nombre_aides }}
+                        </p>
+                        <p class="mb-1 text-primary">
+                            <i class="fas fa-money-bill-wave"></i> <strong>Montant total:</strong> {{ beneficiaire.montant_total_aide }} DA
+                        </p>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{% url 'beneficiaire_detail' beneficiaire.id %}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-eye"></i> Détails
+                        </a>
+                        {% if user.role == 'BIBLIOTHECAIRE' or user.role == 'ADMIN' %}
+                           <button class="btn btn-sm btn-danger" onclick="confirmDelete({{ beneficiaire.id }}, '{{ beneficiaire.prenom }} {{ beneficiaire.nom }}')">
+                                <i class="fas fa-trash"></i> Supprimer
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle"></i> Aucun bénéficiaire enregistré.
+                <a href="{% url 'beneficiaire_create' %}" class="alert-link">Ajoutez le premier bénéficiaire !</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<form id="deleteForm" method="post" style="display: none;">
+    {% csrf_token %}
+</form>
+
+<script>
+function confirmDelete(id, name) {
+    if(confirm(`Êtes-vous sûr de vouloir supprimer le bénéficiaire "${name}" ?`)) {
+        const form = document.getElementById('deleteForm');
+        form.action = `/beneficiaires/${id}/delete/`;
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

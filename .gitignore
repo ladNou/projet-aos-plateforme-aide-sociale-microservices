@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+*.egg-info/
+dist/
+build/
+
+# Django
+*.log
+db.sqlite3
+*.sqlite3
+*.sqlite
+*.pyc
+migrations/*.py
+!migrations/__init__.py
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Secrets
+.env
+*.pem
+*.key
+
+# RabbitMQ
+/rabbitmq/data/
+
+# Consul
+/consul/data/
+
+# Traefik
+/traefik/acme.json
+/traefik/traefik.log
+
+# Notifications
+notifications.txt
+
+# Windows
+Thumbs.db
+desktop.ini

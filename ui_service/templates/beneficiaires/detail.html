@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-user-circle"></i> Détails du bénéficiaire</h2>
+    <div>
+        <button class="btn btn-danger" onclick="confirmDelete({{ beneficiaire.id }}, '{{ beneficiaire.prenom }} {{ beneficiaire.nom }}')">
+            <i class="fas fa-trash"></i> Supprimer
+        </button>
+        <a href="{% url 'beneficiaires' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-5">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-id-card"></i> Informations personnelles</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <i class="fas fa-user-circle fa-4x text-primary"></i>
+                    <h3>{{ beneficiaire.prenom }} {{ beneficiaire.nom }}</h3>
+                    <span class="badge bg-{% if beneficiaire.statut == 'ACTIF' %}success{% else %}warning{% endif %}">
+                        {{ beneficiaire.statut }}
+                    </span>
+                </div>
+                <hr>
+                <table class="table table-sm">
+                    <tr>
+    <th>N° inscription:</th>
+    <td>
+        {% if beneficiaire.numero_inscription %}
+            <strong class="text-primary">{{ beneficiaire.numero_inscription }}</strong>
+        {% else %}
+            <span class="text-muted">En cours...</span>
+        {% endif %}
+    </td>
+</tr>
+                    <tr>
+                        <th>Date naissance:</th>
+                        <td>{{ beneficiaire.date_naissance }}</td>
+                    </tr>
+                    <tr>
+                        <th>Sexe:</th>
+                        <td>{% if beneficiaire.sexe == 'M' %}Masculin{% else %}Féminin{% endif %}</td>
+                    </tr>
+                    <tr>
+                        <th>Nationalité:</th>
+                        <td>{{ beneficiaire.nationalite }}</td>
+                    </tr>
+                    <tr>
+                        <th>Date inscription:</th>
+                        <td>{{ beneficiaire.date_inscription|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-7">
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-address-card"></i> Contact</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <th width="35%">Téléphone:</th>
+                        <td><i class="fas fa-phone"></i> {{ beneficiaire.telephone|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Tél secondaire:</th>
+                        <td>{{ beneficiaire.telephone_secondaire|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email:</th>
+                        <td>{{ beneficiaire.email|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Adresse:</th>
+                        <td>{{ beneficiaire.adresse|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Ville / Wilaya:</th>
+                        <td>{{ beneficiaire.ville|default:"-" }} / {{ beneficiaire.wilaya|default:"-" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-chart-line"></i> Situation sociale</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr>
+                        <th width="40%">Situation:</th>
+                        <td>
+                            {% if beneficiaire.situation == 'CHOMEUR' %}Chômeur
+                            {% elif beneficiaire.situation == 'SALARIE' %}Salarié
+                            {% elif beneficiaire.situation == 'RETRAITE' %}Retraité
+                            {% elif beneficiaire.situation == 'SANS_EMPLOI' %}Sans emploi
+                            {% elif beneficiaire.situation == 'ETUDIANT' %}Étudiant
+                            {% else %}Personne handicapée{% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Profession:</th>
+                        <td>{{ beneficiaire.profession|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Revenu mensuel:</th>
+                        <td>{{ beneficiaire.revenu_mensuel|default:"0" }} DA</td>
+                    </tr>
+                    <tr>
+                        <th>Nombre d'enfants:</th>
+                        <td>{{ beneficiaire.nombre_enfants }}</td>
+                    </tr>
+                    <tr>
+                        <th>Personnes à charge:</th>
+                        <td>{{ beneficiaire.nombre_personnes_charge }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+    <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0"><i class="fas fa-hand-holding-heart"></i> Aides reçues</h5>
+    </div>
+    <div class="card-body">
+        <div class="row text-center mb-3">
+            <div class="col-6">
+                <div class="border rounded p-2">
+                    <i class="fas fa-gift fa-2x text-primary"></i>
+                    <h4>{{ beneficiaire.nombre_aides|default:0 }}</h4>
+                    <small>Aides reçues</small>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="border rounded p-2">
+                    <i class="fas fa-money-bill-wave fa-2x text-success"></i>
+                    <h4>{{ beneficiaire.montant_total_aide|default:0 }} DA</h4>
+                    <small>Montant total</small>
+                </div>
+            </div>
+        </div>
+        
+        {% if aides and aides|length > 0 %}
+            <h6>Liste des aides:</h6>
+            <ul class="list-group">
+                {% for aide in aides %}
+                    <li class="list-group-item">
+                        <strong>{{ aide.titre }}</strong> 
+                        <span class="badge bg-info">{{ aide.type_aide }}</span>
+                        <span class="badge bg-{% if aide.statut == 'DISTRIBUEE' %}success{% else %}secondary{% endif %} float-end">
+                            {{ aide.statut }}
+                        </span>
+                        {% if aide.montant %}
+                            <br><small class="text-success">{{ aide.montant }} DA</small>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-muted text-center">Aucune aide reçue pour le moment.</p>
+        {% endif %}
+    </div>
+</div>
+    </div>
+</div>
+
+<form id="deleteForm" method="post" style="display: none;">
+    {% csrf_token %}
+</form>
+
+<script>
+function confirmDelete(id, name) {
+    if(confirm(`Êtes-vous sûr de vouloir supprimer le bénéficiaire "${name}" ?`)) {
+        const form = document.getElementById('deleteForm');
+        form.action = `/beneficiaires/${id}/delete/`;
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

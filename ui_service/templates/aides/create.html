@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-plus-circle"></i> Nouvelle demande d'aide</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label>Titre de l'aide *</label>
+                        <input type="text" name="titre" class="form-control" required placeholder="Ex: Distribution alimentaire Ramadan">
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Type d'aide *</label>
+                            <select name="type_aide" class="form-control" required>
+                                <option value="FINANCIERE">Aide financière</option>
+                                <option value="ALIMENTAIRE">Aide alimentaire</option>
+                                <option value="MEDICALE">Aide médicale</option>
+                                <option value="EDUCATIVE">Aide éducative</option>
+                                <option value="HABITAT">Aide au logement</option>
+                                <option value="VETEMENTS">Vêtements</option>
+                                <option value="AUTRE">Autre</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Priorité</label>
+                            <select name="priorite" class="form-control">
+                                <option value="URGENT">Urgent</option>
+                                <option value="ELEVEE">Haute</option>
+                                <option value="MOYENNE" selected>Moyenne</option>
+                                <option value="BASSE">Basse</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label>Description</label>
+                        <textarea name="description" rows="3" class="form-control" placeholder="Décrivez la demande d'aide..."></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Quantité</label>
+                            <input type="number" name="quantite" class="form-control" placeholder="Ex: 50">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Unité</label>
+                            <input type="text" name="unite" class="form-control" placeholder="Ex: kg, colis, repas">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Bénéficiaire</label>
+                            <select name="beneficiaire_id" class="form-control">
+                                <option value="">-- Sélectionnez un bénéficiaire --</option>
+                                {% for beneficiaire in beneficiaires %}
+                                    <option value="{{ beneficiaire.id }}">{{ beneficiaire.prenom }} {{ beneficiaire.nom }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Association</label>
+                            <select name="association_id" class="form-control">
+                                <option value="">-- Sélectionnez une association --</option>
+                                {% for association in associations %}
+                                    <option value="{{ association.id }}">{{ association.nom }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> L'aide sera enregistrée avec le statut "En attente".
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Créer l'aide
+                    </button>
+                    <a href="{% url 'aides' %}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

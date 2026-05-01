@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto text-center">
+        <div class="card shadow-lg">
+            <div class="card-body p-5">
+                <h1 class="display-4 text-primary">
+                    <i class="fas fa-hand-holding-heart"></i> Plateforme d'Aide Sociale
+                </h1>
+                <p class="lead mt-3">
+                    Gérez intelligemment les associations et l'aide sociale
+                </p>
+                {% if not user.is_authenticated %}
+                    <hr class="my-4">
+                    <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+                        <a href="{% url 'login' %}" class="btn btn-primary btn-lg px-4">
+                            <i class="fas fa-sign-in-alt"></i> Se connecter
+                        </a>
+                        <a href="{% url 'register' %}" class="btn btn-success btn-lg px-4">
+                            <i class="fas fa-user-plus"></i> S'inscrire
+                        </a>
+                    </div>
+                {% else %}
+                    <hr class="my-4">
+                    <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+                        <a href="{% url 'associations' %}" class="btn btn-primary btn-lg px-4">
+                            <i class="fas fa-users"></i> Voir les associations
+                        </a>
+                        <a href="{% url 'association_create' %}" class="btn btn-outline-primary btn-lg px-4">
+                            <i class="fas fa-plus-circle"></i> Créer une association
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

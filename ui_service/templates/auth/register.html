@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-user-plus"></i> Inscription</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Nom d'utilisateur *</label>
+                            <input type="text" name="username" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Email *</label>
+                            <input type="email" name="email" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Nom</label>
+                            <input type="text" name="nom" class="form-control">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Prénom</label>
+                            <input type="text" name="prenom" class="form-control">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Téléphone</label>
+                            <input type="tel" name="telephone" class="form-control">
+                        </div>
+                        <input type="hidden" name="role" value="LECTEUR">
+                        <div class="col-md-6 mb-3">
+                            <label>Mot de passe *</label>
+                            <input type="password" name="password" class="form-control" required minlength="6">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Confirmer mot de passe *</label>
+                            <input type="password" name="password_confirm" class="form-control" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-user-plus"></i> S'inscrire
+                    </button>
+                </form>
+                <hr>
+                <p class="text-center mb-0">
+                    Déjà inscrit ? <a href="{% url 'login' %}">Se connecter</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

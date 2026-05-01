@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-plus-circle"></i> Créer une nouvelle association</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Nom de l'association *</label>
+                            <input type="text" name="nom" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Sigle</label>
+                            <input type="text" name="sigle" class="form-control">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Type d'association *</label>
+                            <select name="type_association" class="form-control" required>
+                                <option value="CARITATIVE">Caritative</option>
+                                <option value="CULTURELLE">Culturelle</option>
+                                <option value="SPORTIVE">Sportive</option>
+                                <option value="EDUCATIVE">Éducative</option>
+                                <option value="SANTE">Santé</option>
+                                <option value="AUTRE">Autre</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Numéro d'agrément *</label>
+                            <input type="text" name="num_agrement" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label>Description</label>
+                        <textarea name="description" rows="3" class="form-control"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Adresse</label>
+                            <input type="text" name="adresse" class="form-control">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Ville</label>
+                            <input type="text" name="ville" class="form-control">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label>Code postal</label>
+                            <input type="text" name="code_postal" class="form-control">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Téléphone</label>
+                            <input type="tel" name="telephone" class="form-control">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Email</label>
+                            <input type="email" name="email" class="form-control">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Site web</label>
+                            <input type="url" name="site_web" class="form-control" placeholder="https://...">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Date de création</label>
+                            <input type="date" name="date_creation" class="form-control">
+                        </div>
+                    </div>
+                    <h5 class="mt-3">Informations du président</h5>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Nom *</label>
+                            <input type="text" name="president_nom" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Prénom *</label>
+                            <input type="text" name="president_prenom" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Téléphone</label>
+                            <input type="tel" name="president_telephone" class="form-control">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Email</label>
+                            <input type="email" name="president_email" class="form-control">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Créer l'association
+                    </button>
+                    <a href="{% url 'associations' %}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

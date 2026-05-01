@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plateforme d'Aide Sociale</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .navbar-brand i, .nav-link i {
+            margin-right: 8px;
+        }
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+        }
+        .btn i {
+            margin-right: 5px;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .stat-card h3 {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <i class="fas fa-hand-holding-heart"></i> Aide Sociale
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+    {% if user.is_authenticated %}
+        <!-- Associations Menu -->
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                <i class="fas fa-users"></i> Associations
+            </a>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{% url 'associations' %}"><i class="fas fa-list"></i> Liste</a></li>
+                {% if user.role == 'BIBLIOTHECAIRE' or user.role == 'ADMIN' %}
+                    <li><a class="dropdown-item" href="{% url 'association_create' %}"><i class="fas fa-plus"></i> Nouvelle</a></li>
+                {% endif %}
+            </ul>
+        </li>
+
+        <!-- Beneficiaires Menu -->
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                <i class="fas fa-user-friends"></i> Bénéficiaires
+            </a>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{% url 'beneficiaires' %}"><i class="fas fa-list"></i> Liste</a></li>
+                {% if user.role == 'BIBLIOTHECAIRE' or user.role == 'ADMIN' %}
+                    <li><a class="dropdown-item" href="{% url 'beneficiaire_create' %}"><i class="fas fa-plus"></i> Nouveau</a></li>
+                {% endif %}
+            </ul>
+        </li>
+<!-- Aides Menu -->
+<li class="nav-item dropdown">
+    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+        <i class="fas fa-gift"></i> Aides
+    </a>
+    <ul class="dropdown-menu">
+        <li><a class="dropdown-item" href="{% url 'aides' %}"><i class="fas fa-list"></i> Liste</a></li>
+        {% if user_role == 'BIBLIOTHECAIRE' or user_role == 'ADMIN' %}
+            <li><a class="dropdown-item" href="{% url 'aide_create' %}"><i class="fas fa-plus"></i> Nouvelle aide</a></li>
+            <li><hr class="dropdown-divider"></li>
+        {% endif %}
+        <li><a class="dropdown-item" href="{% url 'dons' %}"><i class="fas fa-hand-holding-usd"></i> Dons</a></li>
+        {% if user_role == 'BIBLIOTHECAIRE' or user_role == 'ADMIN' %}
+            <li><a class="dropdown-item" href="{% url 'don_create' %}"><i class="fas fa-plus-circle"></i> Nouveau don</a></li>
+        {% endif %}
+    </ul>
+</li>
+        <!-- Dashboard - visible to everyone -->
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'dashboard' %}">
+                <i class="fas fa-chart-line"></i> Tableau de bord
+            </a>
+        </li>
+
+        <!-- User Menu -->
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                <i class="fas fa-user-circle"></i> {{ user.username }}
+                {% if user.role %}
+                    <span class="badge bg-light text-dark ms-1">{{ user.role }}</span>
+                {% endif %}
+            </a>
+            <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="fas fa-id-card"></i> Mon profil</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> Déconnexion</a></li>
+            </ul>
+        </li>
+    {% else %}
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'login' %}">
+                <i class="fas fa-sign-in-alt"></i> Connexion
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'register' %}">
+                <i class="fas fa-user-plus"></i> Inscription
+            </a>
+        </li>
+    {% endif %}
+</ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mt-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'warning' %}warning{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container">
+            <p class="mb-0">&copy; 2026 Plateforme d'Aide Sociale - Tous droits réservés</p>
+            <small>Plateforme intelligente pour la gestion de l'aide sociale et des associations</small>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

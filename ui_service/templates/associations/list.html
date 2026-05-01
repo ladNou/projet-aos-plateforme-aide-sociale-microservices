@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-users"></i> Associations</h2>
+    <a href="{% url 'association_create' %}" class="btn btn-success">
+        <i class="fas fa-plus"></i> Nouvelle association
+    </a>
+</div>
+
+<div class="row">
+    {% if associations %}
+        {% for association in associations %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            {{ association.nom }}
+                            {% if association.sigle %}
+                                <small class="text-muted">({{ association.sigle }})</small>
+                            {% endif %}
+                        </h5>
+                        <h6 class="card-subtitle mb-2 text-muted">
+                            <i class="fas fa-tag"></i> {{ association.type_association }}
+                        </h6>
+                        <p class="card-text">{{ association.description|truncatewords:20 }}</p>
+                        <div class="mb-2">
+                            <span class="badge bg-{% if association.statut == 'APPROVED' %}success{% elif association.statut == 'PENDING' %}warning{% else %}danger{% endif %}">
+                                {{ association.statut }}
+                            </span>
+                        </div>
+                        <p class="card-text small">
+                            <i class="fas fa-map-marker-alt"></i> {{ association.ville }}<br>
+                            <i class="fas fa-envelope"></i> {{ association.email }}
+                        </p>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{% url 'association_detail' association.id %}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-eye"></i> Voir
+                        </a>
+                        {% if user.role == 'BIBLIOTHECAIRE' or user.role == 'ADMIN' %}
+                           <button class="btn btn-sm btn-danger" onclick="confirmDelete({{ association.id }}, '{{ association.nom }}')">
+                              <i class="fas fa-trash"></i> Supprimer
+                             </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle"></i> Aucune association pour le moment.
+                <a href="{% url 'association_create' %}" class="alert-link">Créez la première !</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<form id="deleteForm" method="post" style="display: none;">
+    {% csrf_token %}
+</form>
+
+<script>
+function confirmDelete(id, name) {
+    if(confirm(`Êtes-vous sûr de vouloir supprimer l'association "${name}" ?`)) {
+        const form = document.getElementById('deleteForm');
+        form.action = `/associations/${id}/delete/`;
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

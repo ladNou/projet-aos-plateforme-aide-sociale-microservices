@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-user-plus"></i> Nouveau Bénéficiaire</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <h5 class="text-primary"><i class="fas fa-id-card"></i> Informations personnelles</h5>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Nom *</label>
+                            <input type="text" name="nom" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Prénom *</label>
+                            <input type="text" name="prenom" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label>Date de naissance *</label>
+                            <input type="date" name="date_naissance" class="form-control" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Sexe *</label>
+                            <select name="sexe" class="form-control" required>
+                                <option value="M">Masculin</option>
+                                <option value="F">Féminin</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Nationalité</label>
+                            <input type="text" name="nationalite" class="form-control" value="Algérienne">
+                        </div>
+                    </div>
+                    
+                    <h5 class="text-primary mt-3"><i class="fas fa-address-card"></i> Contact</h5>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Téléphone *</label>
+                            <input type="tel" name="telephone" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Email</label>
+                            <input type="email" name="email" class="form-control">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label>Adresse</label>
+                        <textarea name="adresse" rows="2" class="form-control"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Ville *</label>
+                            <input type="text" name="ville" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Wilaya *</label>
+                            <input type="text" name="wilaya" class="form-control" required>
+                        </div>
+                    </div>
+                    
+                    <h5 class="text-primary mt-3"><i class="fas fa-chart-line"></i> Situation sociale</h5>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label>Situation professionnelle *</label>
+                            <select name="situation" class="form-control" required>
+                                <option value="CHOMEUR">Chômeur</option>
+                                <option value="SALARIE">Salarié</option>
+                                <option value="RETRAITE">Retraité</option>
+                                <option value="SANS_EMPLOI">Sans emploi</option>
+                                <option value="ETUDIANT">Étudiant</option>
+                                <option value="HANDICAPE">Personne handicapée</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label>Profession</label>
+                            <input type="text" name="profession" class="form-control">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label>Revenu mensuel (DA)</label>
+                            <input type="number" name="revenu_mensuel" class="form-control" step="1000">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Nombre d'enfants</label>
+                            <input type="number" name="nombre_enfants" class="form-control" value="0" min="0">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Personnes à charge</label>
+                            <input type="number" name="nombre_personnes_charge" class="form-control" value="1" min="1">
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle"></i> Un numéro d'inscription unique sera généré automatiquement.
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> Enregistrer
+                    </button>
+                    <a href="{% url 'beneficiaires' %}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

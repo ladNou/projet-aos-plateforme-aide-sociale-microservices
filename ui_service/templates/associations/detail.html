@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-building"></i> {{ association.nom }}</h2>
+    <div>
+        <button class="btn btn-danger" onclick="confirmDelete({{ association.id }}, '{{ association.nom }}')">
+            <i class="fas fa-trash"></i> Supprimer
+        </button>
+        <a href="{% url 'associations' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Informations générales</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold">Sigle:</div>
+                    <div class="col-md-9">{{ association.sigle|default:"-" }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold">Type:</div>
+                    <div class="col-md-9">{{ association.type_association }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold">Statut:</div>
+                    <div class="col-md-9">
+                        <span class="badge bg-{% if association.statut == 'APPROVED' %}success{% elif association.statut == 'PENDING' %}warning{% else %}danger{% endif %}">
+                            {{ association.statut }}
+                        </span>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold">Description:</div>
+                    <div class="col-md-9">{{ association.description|default:"-" }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold">Numéro d'agrément:</div>
+                    <div class="col-md-9">{{ association.num_agrement }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3 fw-bold">Date de création:</div>
+                    <div class="col-md-9">{{ association.date_creation }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Contact</h5>
+            </div>
+            <div class="card-body">
+                <p><i class="fas fa-map-marker-alt"></i> <strong>Adresse:</strong><br>{{ association.adresse|default:"-" }}</p>
+                <p><i class="fas fa-city"></i> <strong>Ville:</strong><br>{{ association.ville|default:"-" }}</p>
+                <p><i class="fas fa-phone"></i> <strong>Téléphone:</strong><br>{{ association.telephone|default:"-" }}</p>
+                <p><i class="fas fa-envelope"></i> <strong>Email:</strong><br>{{ association.email|default:"-" }}</p>
+                {% if association.site_web %}
+                    <p><i class="fas fa-globe"></i> <strong>Site web:</strong><br><a href="{{ association.site_web }}" target="_blank">{{ association.site_web }}</a></p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Président</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>{{ association.president_prenom }} {{ association.president_nom }}</strong></p>
+                <p><i class="fas fa-phone"></i> {{ association.president_telephone|default:"-" }}</p>
+                <p><i class="fas fa-envelope"></i> {{ association.president_email|default:"-" }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="deleteForm" method="post" style="display: none;">
+    {% csrf_token %}
+</form>
+
+<script>
+function confirmDelete(id, name) {
+    if(confirm(`Êtes-vous sûr de vouloir supprimer l'association "${name}" ?`)) {
+        const form = document.getElementById('deleteForm');
+        form.action = `/associations/${id}/delete/`;
+        form.submit();
+    }
+}
+</script>
+{% endblock %}
